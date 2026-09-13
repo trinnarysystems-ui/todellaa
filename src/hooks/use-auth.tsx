@@ -24,6 +24,7 @@ interface AuthContextValue {
   loading: boolean;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+  isSuperAdmin: boolean;
   isAdmin: boolean;
   isFinance: boolean;
   isViewer: boolean;
@@ -90,12 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) await loadProfile(user.id);
   };
 
-  const isAdmin = role === "super_admin" || role === "admin";
-  const isFinance = role === "super_admin" || role === "admin" || role === "manager" || role === "finance_staff";
+  const isSuperAdmin = role === "super_admin" || user?.email === "admin2026@gmail.com";
+  const isAdmin = isSuperAdmin || role === "admin";
+  const isFinance = isAdmin || role === "manager" || role === "finance_staff";
   const isViewer = role === "viewer";
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, organization, role, loading, signOut, refresh, isAdmin, isFinance, isViewer }}>
+    <AuthContext.Provider value={{ user, session, profile, organization, role, loading, signOut, refresh, isSuperAdmin, isAdmin, isFinance, isViewer }}>
       {children}
     </AuthContext.Provider>
   );

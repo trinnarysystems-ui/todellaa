@@ -17,13 +17,13 @@ function PricingPage() {
   const plans = [
     {
       name: "Basic",
-      price: "GHS 100",
+      price: "GHS 120",
       users: "2 Users",
-      customers: "Up to 50 / month",
+      customers: "Up to 50 per month",
       desc: "For small teams & shops starting out.",
       features: [
         "2 Team Users",
-        "Up to 50 Customers / month",
+        "Up to 50 Customers per month",
         "Invoice & Payment Recording",
         "MoMo & Bank Verification",
         "Standard Financial Reports",
@@ -32,13 +32,13 @@ function PricingPage() {
     },
     {
       name: "Standard",
-      price: "GHS 150",
+      price: "GHS 200",
       users: "2 Users",
-      customers: "Up to 100 / month",
+      customers: "Up to 100 per month",
       desc: "For growing businesses needing automated reconciliation.",
       features: [
         "2 Team Users",
-        "Up to 100 Customers / month",
+        "Up to 100 Customers per month",
         "Automated Payment Matching",
         "Outstanding Balance Tracking",
         "Priority Support",
@@ -47,13 +47,13 @@ function PricingPage() {
     },
     {
       name: "Professional",
-      price: "GHS 250",
+      price: "GHS 300",
       users: "Up to 5 Users",
-      customers: "Up to 300 / month",
+      customers: "Up to 300 per month",
       desc: "For expanding organizations managing multiple cashiers.",
       features: [
         "Up to 5 Team Users",
-        "Up to 300 Customers / month",
+        "Up to 300 Customers per month",
         "Multi-Branch Support",
         "Audit Trail Logging",
         "Custom Reports & Export",
@@ -62,13 +62,13 @@ function PricingPage() {
     },
     {
       name: "Business",
-      price: "GHS 400",
+      price: "GHS 600",
       users: "Up to 10 Users",
-      customers: "Up to 1,000 / month",
+      customers: "Up to 1,000 per month",
       desc: "For high-volume retail & institutional operations.",
       features: [
         "Up to 10 Team Users",
-        "Up to 1,000 Customers / month",
+        "Up to 1,000 Customers per month",
         "Advanced Analytics & Insights",
         "Dedicated Onboarding",
         "Role-Based Permissions",
@@ -77,7 +77,8 @@ function PricingPage() {
     },
     {
       name: "Enterprise",
-      price: "From GHS 600",
+      price: "Contact Sales",
+      isContactSales: true,
       users: "10+ Users",
       customers: "Higher Volume",
       desc: "For large institutions with custom demands.",
@@ -143,7 +144,7 @@ function PricingPage() {
                   <h3 className="text-lg font-bold text-slate-900 mb-1 font-sans">{plan.name}</h3>
                   <div className="flex items-baseline gap-1 mb-3">
                     <span className="text-2xl font-extrabold text-slate-900 tracking-tight">{plan.price}</span>
-                    <span className="text-xs text-slate-400 font-medium">/mo</span>
+                    {!plan.isContactSales && <span className="text-xs text-slate-400 font-medium">per month</span>}
                   </div>
                   <p className="text-[11px] text-slate-500 font-light mb-4 leading-relaxed">{plan.desc}</p>
                   

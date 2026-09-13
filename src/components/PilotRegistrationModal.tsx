@@ -93,7 +93,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
               </p>
               <p className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-[#e8562a] shrink-0" />
-                <span>Plans start from GHS 100/month after trial.</span>
+                <span>Plans start from GHS 120 per month after trial.</span>
               </p>
               <p className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-[#e8562a] shrink-0" />

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isAdmin } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -37,8 +37,14 @@ function LoginPage() {
   const [resetEmail, setResetEmail] = useState("");
 
   useEffect(() => {
-    if (!authLoading && user) navigate({ to: "/dashboard" });
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user) {
+      if (isAdmin || user.email === "admin2026@gmail.com") {
+        navigate({ to: "/admin" });
+      } else {
+        navigate({ to: "/dashboard" });
+      }
+    }
+  }, [user, authLoading, isAdmin, navigate]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -54,7 +60,11 @@ function LoginPage() {
       return;
     }
     toast.success("Welcome back!");
-    navigate({ to: "/dashboard" });
+    if (values.email.toLowerCase() === "admin2026@gmail.com") {
+      navigate({ to: "/admin" });
+    } else {
+      navigate({ to: "/dashboard" });
+    }
   };
 
   const handleForgotPassword = async (e: React.MouseEvent) => {

@@ -113,7 +113,7 @@ export default function Capabilities() {
         <div className="bg-slate-50 border border-[#ecebe4] rounded-xl p-2 mt-4 font-sans text-xs">
           <div className="flex items-center justify-between text-[10px] bg-white p-1.5 rounded border border-[#f0eee6]">
             <span className="text-[#737373]">REF-8841</span>
-            <span className="bg-[#eff6ff] text-[#2563eb] font-bold px-1.5 py-0.5 rounded text-[9px]">Approved</span>
+            <span className="bg-[#dcfce7] text-[#16a34a] font-bold px-1.5 py-0.5 rounded text-[9px]">Approved</span>
           </div>
         </div>
       ),

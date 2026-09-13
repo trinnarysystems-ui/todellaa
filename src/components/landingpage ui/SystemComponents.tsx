@@ -31,9 +31,9 @@ export default function SystemComponents() {
               <div className="space-y-4 relative">
                 
                 {/* Source 1: Paystack */}
-                <div className="bg-white border border-[#e6e4dc] rounded-2xl p-5 shadow-2xs hover:border-[#0ba4db] transition-colors relative">
+                <div className="bg-white border border-[#e6e4dc] rounded-2xl p-5 shadow-2xs hover:border-[#e8562a] transition-colors relative">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#0ba4db]/10 text-[#0ba4db] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#e8562a]/10 text-[#e8562a] flex items-center justify-center">
                       <CreditCard className="w-5 h-5" />
                     </div>
                     <div>
@@ -60,9 +60,9 @@ export default function SystemComponents() {
                 </div>
 
                 {/* Source 2: Bank Transfers */}
-                <div className="bg-white border border-[#e6e4dc] rounded-2xl p-5 shadow-2xs hover:border-[#f59e0b] transition-colors">
+                <div className="bg-white border border-[#e6e4dc] rounded-2xl p-5 shadow-2xs hover:border-[#e8562a] transition-colors">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#f59e0b]/10 text-[#d97706] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#e8562a]/10 text-[#e8562a] flex items-center justify-center">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div>

@@ -12,14 +12,14 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Basic",
       tagline: "For small teams & shops",
-      price: "100",
+      price: "120",
       users: "2 Users",
-      customers: "Up to 50 / month",
+      customers: "Up to 50 per month",
       isPopular: false,
       ctaText: "Start Free Trial",
       features: [
         "2 Team Users",
-        "Up to 50 Customers / month",
+        "Up to 50 Customers per month",
         "Invoice & Payment Recording",
         "MoMo & Bank Verification",
         "Standard Financial Reports",
@@ -28,15 +28,15 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Standard",
       tagline: "For growing businesses",
-      price: "150",
+      price: "200",
       users: "2 Users",
-      customers: "Up to 100 / month",
+      customers: "Up to 100 per month",
       isPopular: true,
       popularTag: "Recommended",
       ctaText: "Start Free Trial",
       features: [
         "2 Team Users",
-        "Up to 100 Customers / month",
+        "Up to 100 Customers per month",
         "Automated Payment Matching",
         "Outstanding Balance Tracking",
         "Priority Support",
@@ -45,14 +45,14 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Professional",
       tagline: "For expanding organizations",
-      price: "250",
+      price: "300",
       users: "Up to 5 Users",
-      customers: "Up to 300 / month",
+      customers: "Up to 300 per month",
       isPopular: false,
       ctaText: "Start Free Trial",
       features: [
         "Up to 5 Team Users",
-        "Up to 300 Customers / month",
+        "Up to 300 Customers per month",
         "Multi-Branch Support",
         "Audit Trail Logging",
         "Custom Reports & Export",
@@ -61,14 +61,14 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Business",
       tagline: "For high-volume operations",
-      price: "400",
+      price: "600",
       users: "Up to 10 Users",
-      customers: "Up to 1,000 / month",
+      customers: "Up to 1,000 per month",
       isPopular: false,
       ctaText: "Start Free Trial",
       features: [
         "Up to 10 Team Users",
-        "Up to 1,000 Customers / month",
+        "Up to 1,000 Customers per month",
         "Advanced Analytics & Insights",
         "Dedicated Onboarding",
         "Role-Based Permissions",
@@ -77,7 +77,8 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Enterprise",
       tagline: "For large institutions",
-      price: "From 600",
+      price: "Contact Sales",
+      isContactSales: true,
       users: "10+ Users",
       customers: "Higher Volume",
       isPopular: false,
@@ -141,9 +142,15 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
                   <p className="text-[11px] text-[#737373] mt-0.5 font-normal leading-snug">{plan.tagline}</p>
 
                   <div className="my-5">
-                    <span className="text-xs font-bold text-[#737373]">GHS </span>
-                    <span className="text-3xl font-extrabold text-[#010101] tracking-tight">{plan.price}</span>
-                    <span className="text-xs font-medium text-[#737373]"> / month</span>
+                    {plan.isContactSales ? (
+                      <span className="text-2xl font-extrabold text-[#010101] tracking-tight">{plan.price}</span>
+                    ) : (
+                      <>
+                        <span className="text-xs font-bold text-[#737373]">GHS </span>
+                        <span className="text-3xl font-extrabold text-[#010101] tracking-tight">{plan.price}</span>
+                        <span className="text-xs font-medium text-[#737373]"> per month</span>
+                      </>
+                    )}
                   </div>
 
                   <div className="bg-[#faf9f5] border border-[#ecebe4] rounded-xl p-2 mb-4 text-[10px] font-semibold text-[#404040]">

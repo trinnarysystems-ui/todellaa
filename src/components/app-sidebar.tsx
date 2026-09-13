@@ -1,5 +1,21 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutDashboard, ClipboardList, CreditCard, BarChart3, Settings, ShieldCheck, LogOut, FileText, RotateCcw, History, Wallet } from "lucide-react";
+import { 
+  Home, 
+  LayoutDashboard, 
+  Users, 
+  CreditCard, 
+  BarChart3, 
+  Settings, 
+  ShieldCheck, 
+  LogOut, 
+  FileText, 
+  RotateCcw, 
+  History, 
+  Wallet,
+  Sparkles,
+  ClipboardList,
+  Building2
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -19,31 +35,70 @@ import { Button } from "@/components/ui/button";
 
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Services", url: "/services", icon: ClipboardList },
+  { title: "Customers", url: "/customers", icon: Users },
   { title: "Invoices", url: "/invoices", icon: FileText },
   { title: "Payments", url: "/payments", icon: CreditCard },
+  { title: "Reconciliation", url: "/reconcile", icon: Sparkles },
   { title: "Refunds", url: "/refunds", icon: RotateCcw },
-  { title: "Reports", url: "/reports", icon: BarChart3 },
-  { title: "Audit Logs", url: "/audit-logs", icon: History },
-  { title: "Staff Directory", url: "/staff-management", icon: ShieldCheck },
-  { title: "Settings", url: "/settings", icon: Settings },
   { title: "Payment Providers", url: "/settings/payment-providers", icon: Wallet },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
+  { title: "Users", url: "/admin", icon: ShieldCheck },
+  { title: "Organizations", url: "/organizations", icon: Building2 },
+  { title: "Audit Logs", url: "/audit-logs", icon: History },
+  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Services", url: "/services", icon: ClipboardList },
 ];
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const { signOut, organization, profile, role } = useAuth();
+  const { signOut, organization, profile, role, isSuperAdmin, isAdmin, user } = useAuth();
+
+  const isWebsiteOwner = isSuperAdmin || user?.email === "admin2026@gmail.com" || role === "super_admin";
 
   const allowedItems = items.filter((item) => {
-    if (item.url === "/staff-management" || item.url === "/settings/payment-providers") {
-      return role === "super_admin" || role === "admin";
+    if (isWebsiteOwner) {
+      // Super Admin / Website Owner sees only admin-specific tabs
+      const superAdminTabs = [
+        "/admin",
+        "/organizations",
+        "/reports",
+        "/audit-logs",
+        "/settings",
+      ];
+      return superAdminTabs.includes(item.url);
+    } else if (isAdmin) {
+      // Organization Admin sees org management tabs
+      const orgAdminTabs = [
+        "/dashboard",
+        "/customers",
+        "/invoices",
+        "/payments",
+        "/reconcile",
+        "/refunds",
+        "/settings/payment-providers",
+        "/reports",
+        "/audit-logs",
+        "/settings",
+      ];
+      return orgAdminTabs.includes(item.url);
+    } else {
+      // Standard members see operational tabs
+      const userTabs = [
+        "/dashboard",
+        "/services",
+        "/invoices",
+        "/payments",
+        "/refunds",
+        "/reports",
+        "/settings",
+      ];
+      if ((item.url === "/invoices" || item.url === "/refunds") && role === "viewer") {
+        return false;
+      }
+      return userTabs.includes(item.url);
     }
-    if (item.url === "/invoices" || item.url === "/refunds") {
-      return role !== "viewer";
-    }
-    return true;
   });
 
   return (
