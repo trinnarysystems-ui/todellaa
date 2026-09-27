@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { X, CheckCircle2, ArrowRight, ArrowLeft, Loader2, Sparkles } from "lucide-react";
+import { X, CheckCircle2, ArrowRight, ArrowLeft, Loader2, Sparkles, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 interface PilotRegistrationModalProps {
   isOpen: boolean;
@@ -8,6 +10,7 @@ interface PilotRegistrationModalProps {
 }
 
 export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistrationModalProps) {
+  const navigate = useNavigate();
   const [step, setStep] = useState<"intro" | "form" | "submitted">("intro");
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,16 +45,52 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleProceedToSignup = () => {
+    onClose();
+    const params = new URLSearchParams();
+    if (formData.name) params.set("name", formData.name);
+    if (formData.orgName) params.set("org", formData.orgName);
+    if (formData.email) params.set("email", formData.email);
+    params.set("trial", "true");
+
+    navigate({ to: `/signup?${params.toString()}` as any });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     
-    // Simulate submission / storage
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      const payload = {
+        name: formData.name,
+        org_name: formData.orgName,
+        role: formData.role,
+        phone: formData.phone,
+        email: formData.email || null,
+        org_type: formData.orgType === "Other" ? formData.orgTypeOther || "Other" : formData.orgType,
+        customer_count: formData.customerCount,
+        payment_methods: formData.paymentMethods,
+        staff_count: formData.staffCount,
+        recording_method: formData.recordingMethod,
+        biggest_difficulty: formData.biggestDifficulty,
+        desired_features: formData.desiredFeatures,
+      };
+
+      const { error } = await (supabase as any).from("pilot_applications").insert([payload]);
+
+      if (error) {
+        console.error("Error saving pilot application:", error);
+      } else {
+        toast.success("Registration details submitted successfully!");
+      }
+
       setStep("submitted");
-      toast.success("Registration details submitted successfully!");
-    }, 800);
+    } catch (err: any) {
+      console.error("Submission error:", err);
+      setStep("submitted");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -377,23 +416,34 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
 
         {/* STEP 3: SUBMITTED CONFIRMATION */}
         {step === "submitted" && (
-          <div className="p-8 sm:p-12 text-center space-y-5">
+          <div className="p-8 sm:p-12 text-center space-y-6">
             <div className="w-16 h-16 rounded-full bg-[#dcfce7] text-[#16a34a] flex items-center justify-center mx-auto shadow-sm">
               <CheckCircle2 className="w-9 h-9" />
             </div>
 
-            <h3 className="text-2xl font-extrabold text-[#010101]">Thank You!</h3>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-extrabold text-[#010101]">Registration Details Saved!</h3>
+              <p className="text-sm text-[#525252] max-w-md mx-auto leading-relaxed">
+                Thank you for applying. You've unlocked <strong>2 months of full free access</strong> to TODELLAA.
+              </p>
+            </div>
 
-            <p className="text-sm text-[#525252] max-w-md mx-auto leading-relaxed">
-              We've received your details. We'll contact you shortly with your TODELLAA access information.
-            </p>
+            <div className="bg-[#fff8f5] border border-[#fcdcc5] rounded-2xl p-4 text-xs text-[#7c2d12] max-w-md mx-auto font-medium">
+              ✨ Ready to set up your account? Click below to finalize your free trial account registration.
+            </div>
 
-            <div className="pt-4">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                onClick={handleProceedToSignup}
+                className="w-full sm:w-auto bg-[#e8562a] hover:bg-[#d44820] text-white font-bold text-sm py-3.5 px-8 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Proceed to Create Account <ArrowRight className="w-4 h-4" />
+              </button>
               <button
                 onClick={onClose}
-                className="bg-[#010101] hover:bg-neutral-800 text-white font-bold text-xs py-3 px-8 rounded-xl transition-all cursor-pointer"
+                className="w-full sm:w-auto bg-white border border-[#d4d4d4] hover:bg-neutral-50 text-neutral-700 font-semibold text-xs py-3.5 px-6 rounded-xl transition-colors cursor-pointer"
               >
-                Done
+                Close
               </button>
             </div>
           </div>

@@ -28,56 +28,65 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const plansMap: Record<string, { id: string; name: string; price: string; amountKobo: number; period: string; features: string[] }> = {
-  starter: {
-    id: "starter",
-    name: "Starter Plan",
-    price: "$48,000",
-    amountKobo: 50000,
-    period: "/ year",
+  basic: {
+    id: "basic",
+    name: "Basic Plan",
+    price: "GHS 120",
+    amountKobo: 12000,
+    period: "/ month",
     features: [
-      "Paystack & 1 primary bank integration",
-      "100% Data ownership & local export",
-      "Standard invoice mapping template",
-      "Up to 3 administrative departments",
-      "Standard email & phone support desk",
+      "2 Team Users",
+      "Up to 50 Customers per month",
+      "Invoice & Payment Recording",
+      "MoMo & Bank Verification",
+      "Standard Financial Reports",
     ],
   },
-  growth: {
-    id: "growth",
-    name: "Growth Plan",
-    price: "$95,050",
-    amountKobo: 100000,
-    period: "/ year",
+  standard: {
+    id: "standard",
+    name: "Standard Plan",
+    price: "GHS 200",
+    amountKobo: 20000,
+    period: "/ month",
     features: [
-      "Paystack & multi-bank integrations",
-      "100% Data ownership & local export",
-      "Custom policy matching engine",
-      "Up to 6 departments supported",
-      "SLA-bound technical support & logs",
-      "Statutory records retention at write",
-      "SOC 2 Type II compliance audit logs",
+      "2 Team Users",
+      "Up to 100 Customers per month",
+      "Automated Payment Matching",
+      "Outstanding Balance Tracking",
+      "Priority Support",
     ],
   },
-  enterprise: {
-    id: "enterprise",
-    name: "Enterprise Plan",
-    price: "$185,000",
-    amountKobo: 200000,
-    period: "/ year",
+  professional: {
+    id: "professional",
+    name: "Professional Plan",
+    price: "GHS 300",
+    amountKobo: 30000,
+    period: "/ month",
     features: [
-      "Unlimited gateway & bank integrations",
-      "100% Data ownership & local export",
-      "Full cross-agency rules compiler",
-      "Unlimited administrative departments",
-      "24/7 dedicated support desk",
-      "Statutory records retention at write",
-      "Custom enterprise sandbox node",
-      "Cryptographic hash-chain audit logs",
+      "Up to 5 Team Users",
+      "Up to 300 Customers per month",
+      "Multi-Branch Support",
+      "Audit Trail Logging",
+      "Custom Reports & Export",
+    ],
+  },
+  business: {
+    id: "business",
+    name: "Business Plan",
+    price: "GHS 600",
+    amountKobo: 60000,
+    period: "/ month",
+    features: [
+      "Up to 10 Team Users",
+      "Up to 1,000 Customers per month",
+      "Advanced Analytics & Insights",
+      "Dedicated Onboarding",
+      "Role-Based Permissions",
     ],
   },
 };
 
-const plansArray = [plansMap.starter, plansMap.growth, plansMap.enterprise];
+const plansArray = [plansMap.basic, plansMap.standard, plansMap.professional, plansMap.business];
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [{ title: "Create account — Todellaa" }] }),
@@ -91,20 +100,25 @@ function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
 
-  // Parse URL query parameter for plan
+  // Parse URL query parameters
   const searchParams = new URLSearchParams(
     typeof window !== "undefined" ? window.location.search : ""
   );
   const urlPlanKey = searchParams.get("plan")?.toLowerCase() || null;
+  const urlName = searchParams.get("name") || "";
+  const urlOrg = searchParams.get("org") || "";
+  const urlEmail = searchParams.get("email") || "";
+  const isTrialParam = searchParams.get("trial") === "true";
   const hasPlanFromUrl = !!urlPlanKey && !!plansMap[urlPlanKey];
+  const isTrialMode = isTrialParam || !hasPlanFromUrl;
 
   // Chosen plan state (can be changed by user)
-  const [chosenPlanKey, setChosenPlanKey] = useState<string>(urlPlanKey && plansMap[urlPlanKey] ? urlPlanKey : "starter");
-  const chosenPlan = plansMap[chosenPlanKey] || plansMap.starter;
+  const [chosenPlanKey, setChosenPlanKey] = useState<string>(urlPlanKey && plansMap[urlPlanKey] ? urlPlanKey : "standard");
+  const chosenPlan = plansMap[chosenPlanKey] || plansMap.standard;
 
   // Step flow:
-  // - If user came with ?plan=xxx → register → plan-details (with switch option)
-  // - If user came without plan → register → choose-plan → plan-details
+  // - If user comes for trial or no plan -> register directly -> redirect /dashboard
+  // - If user came with ?plan=xxx -> register -> plan-details (with switch option)
   type StepType = "register" | "choose-plan" | "plan-details";
   const [step, setStep] = useState<StepType>("register");
 
@@ -129,11 +143,22 @@ function SignupPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { full_name: "", organization_name: "", email: "", password: "" },
+    defaultValues: {
+      full_name: urlName,
+      organization_name: urlOrg,
+      email: urlEmail,
+      password: "",
+    },
   });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    
+    // Auto populate form if URL params arrive after mount
+    if (urlName && !form.getValues("full_name")) form.setValue("full_name", urlName);
+    if (urlOrg && !form.getValues("organization_name")) form.setValue("organization_name", urlOrg);
+    if (urlEmail && !form.getValues("email")) form.setValue("email", urlEmail);
+
     const token = new URLSearchParams(window.location.search).get("invite");
 
     const verifyInvitation = async (tok: string) => {
@@ -183,13 +208,15 @@ function SignupPage() {
       setInviteToken(token);
       verifyInvitation(token);
     }
-  }, [form]);
+  }, [form, urlName, urlOrg, urlEmail]);
 
   const onSubmit = async (values: FormValues) => {
     setLoading(true);
     try {
       const metadata: Record<string, any> = {
         full_name: values.full_name,
+        is_trial: isTrialMode,
+        trial_ends_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
       if (inviteDetails) {
@@ -226,15 +253,14 @@ function SignupPage() {
         email: values.email,
       });
 
-      toast.success("Account created! Now choose your plan.");
-
-      // If user came with a plan from pricing page, go directly to plan-details
-      // Otherwise, show plan selection
-      if (hasPlanFromUrl) {
-        setStep("plan-details");
-      } else {
-        setStep("choose-plan");
+      if (isTrialMode) {
+        toast.success("Account created! Your 2-Month Free Trial is active.");
+        navigate({ to: "/dashboard" as any });
+        return;
       }
+
+      toast.success("Account created! Confirm your plan details.");
+      setStep("plan-details");
     } catch (error: any) {
       toast.error(error.message || "Failed to create account");
     } finally {
@@ -385,6 +411,13 @@ function SignupPage() {
                 </p>
               </div>
 
+              {isTrialMode && !inviteDetails && (
+                <div className="rounded-2xl bg-[#fff8f5] p-3.5 border border-[#fcdcc5] text-xs text-[#7c2d12] font-semibold flex items-center gap-2 font-sans">
+                  <Sparkles className="h-4.5 w-4.5 text-[#e8562a] shrink-0" />
+                  <span>2-Month Free Trial — Instant access, no credit card required.</span>
+                </div>
+              )}
+
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 text-left font-sans">
                 {inviteDetails && (
                   <div className="rounded-2xl bg-blue-50 p-3.5 border border-blue-200 text-xs text-blue-900 font-semibold flex items-center gap-2 font-sans">
@@ -481,10 +514,10 @@ function SignupPage() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-12 rounded-full bg-black hover:bg-neutral-800 text-white font-bold text-sm shadow-md transition-all cursor-pointer mt-4 font-sans"
+                  className="w-full h-12 rounded-full bg-[#e8562a] hover:bg-[#d44820] text-white font-bold text-sm shadow-md transition-all cursor-pointer mt-4 font-sans gap-2"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  <span>{hasPlanFromUrl ? "Continue to Plan Details" : "Continue"}</span>
+                  <span>{isTrialMode ? "Start 2-Month Free Trial →" : hasPlanFromUrl ? "Continue to Plan Details" : "Continue"}</span>
                 </Button>
               </form>
 

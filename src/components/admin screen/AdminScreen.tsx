@@ -32,9 +32,28 @@ interface ProfileItem {
   role?: string;
 }
 
+interface PilotAppItem {
+  id: string;
+  name: string;
+  org_name: string;
+  role: string;
+  phone: string;
+  email: string | null;
+  org_type: string;
+  customer_count: string;
+  payment_methods: string[];
+  staff_count: string;
+  recording_method: string;
+  biggest_difficulty: string;
+  desired_features: string[];
+  status: string;
+  created_at: string;
+}
+
 export default function AdminScreen() {
   const [loading, setLoading] = useState(true);
   const [usersList, setUsersList] = useState<ProfileItem[]>([]);
+  const [pilotApps, setPilotApps] = useState<PilotAppItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [orgCount, setOrgCount] = useState(0);
@@ -45,6 +64,16 @@ export default function AdminScreen() {
   const fetchAdminData = async () => {
     setLoading(true);
     try {
+      // Fetch pilot applications survey responses
+      const { data: pilotData, error: pilotErr } = await supabase.rpc("get_admin_pilot_applications" as any);
+      if (!pilotErr && pilotData && Array.isArray(pilotData)) {
+        setPilotApps(pilotData as PilotAppItem[]);
+      } else {
+        // Fallback query if RPC not ready
+        const { data: rawPilot } = await (supabase as any).from("pilot_applications").select("*").order("created_at", { ascending: false });
+        if (rawPilot) setPilotApps(rawPilot as PilotAppItem[]);
+      }
+
       // Call SECURITY DEFINER RPC to get ALL users across ALL organizations (bypasses RLS)
       console.log("[AdminScreen] Calling get_admin_user_directory RPC...");
       const { data: rpcUsers, error: rpcErr } = await supabase.rpc("get_admin_user_directory" as any);
@@ -270,17 +299,105 @@ export default function AdminScreen() {
 
         <div className="bg-white border border-[#e6e4dc] rounded-2xl p-5 shadow-2xs">
           <div className="flex items-center justify-between text-[#737373] text-xs font-bold uppercase tracking-wider mb-2">
-            <span>System Status</span>
-            <div className="w-8 h-8 rounded-xl bg-[#dcfce7] text-[#16a34a] flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
+            <span>Survey Applications</span>
+            <div className="w-8 h-8 rounded-xl bg-[#e8562a]/10 text-[#e8562a] flex items-center justify-center">
+              <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-[#16a34a] tracking-tight">
-            Healthy
+          <div className="text-3xl font-extrabold text-[#010101] tracking-tight">
+            {loading ? "..." : pilotApps.length}
           </div>
           <div className="text-[11px] text-[#525252] mt-1 flex items-center gap-1 font-medium">
-            Database & Auth operational
+            Submitted trial requests
           </div>
+        </div>
+      </div>
+
+      {/* ─── PILOT APPLICATIONS & SURVEY RESPONSES TABLE ─── */}
+      <div className="bg-white border border-[#e6e4dc] rounded-3xl p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#fff8f5] border border-[#fcdcc5] text-[#7c2d12] text-xs font-bold mb-1">
+              <Sparkles className="w-3.5 h-3.5 text-[#e8562a]" /> Early Access Requests
+            </div>
+            <h3 className="text-lg font-bold text-[#010101] tracking-tight">Pilot Applications & Survey Submissions</h3>
+            <p className="text-xs text-[#737373]">Live responses submitted by institutions via the Early Access Trial survey.</p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto rounded-2xl border border-[#e6e4dc]">
+          <table className="w-full text-left text-xs font-sans">
+            <thead className="bg-[#faf9f5] border-b border-[#e6e4dc] text-[#737373] uppercase tracking-wider font-bold text-[10px]">
+              <tr>
+                <th className="py-3 px-4">Applicant / Org</th>
+                <th className="py-3 px-4">Org Type & Role</th>
+                <th className="py-3 px-4">Contact</th>
+                <th className="py-3 px-4">Customer Size</th>
+                <th className="py-3 px-4">Payment Methods</th>
+                <th className="py-3 px-4">Biggest Difficulty</th>
+                <th className="py-3 px-4 text-right">Submitted At</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e6e4dc] text-[#010101]">
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-neutral-500">
+                    <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-[#e8562a]" />
+                    <span>Loading pilot applications...</span>
+                  </td>
+                </tr>
+              ) : pilotApps.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-neutral-500 font-medium">
+                    No pilot survey applications received yet.
+                  </td>
+                </tr>
+              ) : (
+                pilotApps.map((app) => (
+                  <tr key={app.id} className="hover:bg-neutral-50/80 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <p className="font-bold text-[#010101]">{app.name}</p>
+                      <p className="text-[11px] text-[#737373] font-semibold">{app.org_name}</p>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <span className="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold mb-0.5">
+                        {app.org_type}
+                      </span>
+                      <p className="text-[10px] text-[#525252]">{app.role}</p>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <p className="font-mono text-xs text-[#010101]">{app.phone}</p>
+                      {app.email && <p className="text-[10px] text-blue-600 font-mono">{app.email}</p>}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-semibold text-[#525252]">
+                      {app.customer_count || "N/A"}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-wrap gap-1 max-w-xs">
+                        {(app.payment_methods || []).map((m, idx) => (
+                          <span key={idx} className="bg-neutral-100 text-neutral-700 text-[9px] font-bold px-1.5 py-0.5 rounded">
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 max-w-xs text-[11px] text-[#525252] truncate">
+                      {app.biggest_difficulty || "None specified"}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right text-[10px] text-[#737373]">
+                      {new Date(app.created_at).toLocaleDateString()} {new Date(app.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 

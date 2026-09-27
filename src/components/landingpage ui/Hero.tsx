@@ -142,13 +142,20 @@ export default function Hero({ onOpenTrialModal }: HeroProps) {
 
           </motion.div>
 
-          {/* RIGHT COLUMN: Interactive Live Dashboard Mockup */}
+          {/* RIGHT COLUMN: Platform Preview Graphic (Sample Overview) */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-7 w-full relative"
           >
+            {/* Top Label Tag */}
+            <div className="flex items-center justify-end mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#faf9f5] border border-[#e6e4dc] text-[11px] font-bold text-[#525252]">
+                <Sparkles className="w-3 h-3 text-[#e8562a]" /> Interactive Platform Demo
+              </span>
+            </div>
+
             {/* Background Subtle Glow Behind Card */}
             <div className="absolute -inset-2 bg-linear-to-r from-[#e8562a]/10 via-neutral-100/30 to-transparent blur-xl rounded-3xl" />
 
@@ -162,14 +169,14 @@ export default function Hero({ onOpenTrialModal }: HeroProps) {
                     <span className="w-3 h-3 rounded-full bg-[#f59e0b] inline-block" />
                     <span className="w-3 h-3 rounded-full bg-[#10b981] inline-block" />
                   </div>
-                  <h3 className="font-bold text-sm text-[#010101] ml-2 flex items-center gap-2">
-                    Dashboard <span className="bg-[#dcfce7] text-[#16a34a] text-[10px] font-bold px-2 py-0.5 rounded-full">Live</span>
+                  <h3 className="font-bold text-xs sm:text-sm text-[#010101] ml-2 flex items-center gap-2">
+                    Todellaa Platform Preview <span className="bg-[#eff6ff] text-[#2563eb] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#bfdbfe]">Sample View</span>
                   </h3>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-[#737373]">
                   <span className="bg-[#f5f4ef] border border-[#e6e4dc] px-2.5 py-1 rounded-md font-semibold text-[#404040]">
-                    May 1 - May 31, 2025
+                    Sample Statement
                   </span>
                   <div className="relative">
                     <Bell className="w-4 h-4 text-[#737373]" />
@@ -177,7 +184,7 @@ export default function Hero({ onOpenTrialModal }: HeroProps) {
                   </div>
                   <img
                     src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
-                    alt="User Profile"
+                    alt="Demo Admin Avatar"
                     className="w-6.5 h-6.5 rounded-full object-cover border border-[#e6e4dc]"
                   />
                 </div>
