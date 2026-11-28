@@ -12,7 +12,7 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Basic",
       tagline: "For small teams & shops",
-      price: "120",
+      price: "100",
       users: "2 Users",
       customers: "Up to 50 per month",
       isPopular: false,
@@ -28,7 +28,7 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Standard",
       tagline: "For growing businesses",
-      price: "200",
+      price: "150",
       users: "2 Users",
       customers: "Up to 100 per month",
       isPopular: true,
@@ -45,7 +45,7 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Professional",
       tagline: "For expanding organizations",
-      price: "300",
+      price: "250",
       users: "Up to 5 Users",
       customers: "Up to 300 per month",
       isPopular: false,
@@ -61,7 +61,7 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Business",
       tagline: "For high-volume operations",
-      price: "600",
+      price: "400",
       users: "Up to 10 Users",
       customers: "Up to 1,000 per month",
       isPopular: false,
@@ -77,7 +77,7 @@ export default function Pricing({ onOpenTrialModal }: PricingProps) {
     {
       name: "Enterprise",
       tagline: "For large institutions",
-      price: "Contact Sales",
+      price: "From GHS 600/mo",
       isContactSales: true,
       users: "10+ Users",
       customers: "Higher Volume",

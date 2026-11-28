@@ -56,7 +56,7 @@ function ServicesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Service | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const currency = organization?.currency ?? "NGN";
+  const currency = organization?.currency ?? "GHS";
 
   const { data: services, isLoading } = useQuery({
     queryKey: ["services", organization?.id],

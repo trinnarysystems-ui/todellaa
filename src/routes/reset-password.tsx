@@ -39,23 +39,56 @@ function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    // Listen for recovery session state
+    let active = true;
+
+    const initRecovery = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const errDesc = params.get("error_description") || hashParams.get("error_description");
+        if (errDesc) {
+          if (active) setRecoveryError(errDesc);
+          return;
+        }
+
+        const code = params.get("code");
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) {
+            if (active) setRecoveryError(error.message);
+            return;
+          }
+          if (active) setIsRecoveryMode(true);
+          return;
+        }
+
+        const { data } = await supabase.auth.getSession();
+        if (data.session && active) {
+          setIsRecoveryMode(true);
+        }
+      } finally {
+        if (active) setCheckingSession(false);
+      }
+    };
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || session) {
         setIsRecoveryMode(true);
+        setCheckingSession(false);
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        setIsRecoveryMode(true);
-      }
-    });
+    initRecovery();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const form = useForm<FormValues>({
@@ -105,7 +138,22 @@ function ResetPasswordPage() {
           </p>
         </div>
 
-        {success ? (
+        {checkingSession ? (
+          <div className="py-10 flex flex-col items-center justify-center gap-3 text-neutral-500">
+            <Loader2 className="h-6 w-6 animate-spin text-[#e8562a]" />
+            <p className="text-xs font-medium">Verifying reset link...</p>
+          </div>
+        ) : !isRecoveryMode && !success ? (
+          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-6 text-center space-y-3">
+            <h3 className="text-base font-bold">Reset link invalid or expired</h3>
+            <p className="text-xs text-rose-700 leading-relaxed">
+              {recoveryError || "Please request a new password reset link from the Sign In page."}
+            </p>
+            <Button asChild className="bg-[#e8562a] hover:bg-[#d44820] text-white rounded-xl text-xs font-bold">
+              <Link to="/login">Request New Link</Link>
+            </Button>
+          </div>
+        ) : success ? (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-6 text-center space-y-3 animate-fade-in">
             <CheckCircle2 className="h-10 w-10 text-emerald-600 mx-auto" />
             <h3 className="text-base font-bold">Password Changed!</h3>

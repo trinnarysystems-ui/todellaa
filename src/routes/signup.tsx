@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import PilotRegistrationModal from "@/components/PilotRegistrationModal";
 
 const schema = z.object({
   full_name: z.string().min(2, "Enter your full name"),
@@ -31,8 +32,8 @@ const plansMap: Record<string, { id: string; name: string; price: string; amount
   basic: {
     id: "basic",
     name: "Basic Plan",
-    price: "GHS 120",
-    amountKobo: 12000,
+    price: "GHS 100",
+    amountKobo: 10000,
     period: "/ month",
     features: [
       "2 Team Users",
@@ -45,8 +46,8 @@ const plansMap: Record<string, { id: string; name: string; price: string; amount
   standard: {
     id: "standard",
     name: "Standard Plan",
-    price: "GHS 200",
-    amountKobo: 20000,
+    price: "GHS 150",
+    amountKobo: 15000,
     period: "/ month",
     features: [
       "2 Team Users",
@@ -59,8 +60,8 @@ const plansMap: Record<string, { id: string; name: string; price: string; amount
   professional: {
     id: "professional",
     name: "Professional Plan",
-    price: "GHS 300",
-    amountKobo: 30000,
+    price: "GHS 250",
+    amountKobo: 25000,
     period: "/ month",
     features: [
       "Up to 5 Team Users",
@@ -73,8 +74,8 @@ const plansMap: Record<string, { id: string; name: string; price: string; amount
   business: {
     id: "business",
     name: "Business Plan",
-    price: "GHS 600",
-    amountKobo: 60000,
+    price: "GHS 400",
+    amountKobo: 40000,
     period: "/ month",
     features: [
       "Up to 10 Team Users",
@@ -111,6 +112,12 @@ function SignupPage() {
   const isTrialParam = searchParams.get("trial") === "true";
   const hasPlanFromUrl = !!urlPlanKey && !!plansMap[urlPlanKey];
   const isTrialMode = isTrialParam || !hasPlanFromUrl;
+  const hasUrlSurveyFlag = searchParams.get("survey") === "completed";
+  const [surveyModalOpen, setSurveyModalOpen] = useState(false);
+  const [hasCompletedSurvey, setHasCompletedSurvey] = useState<boolean>(() => {
+    if (typeof window === "undefined") return hasUrlSurveyFlag;
+    return hasUrlSurveyFlag || sessionStorage.getItem("todellaa_pilot_survey_completed") === "true";
+  });
 
   // Chosen plan state (can be changed by user)
   const [chosenPlanKey, setChosenPlanKey] = useState<string>(urlPlanKey && plansMap[urlPlanKey] ? urlPlanKey : "standard");
@@ -397,7 +404,48 @@ function SignupPage() {
         </div>
 
         <div className="w-full max-w-md space-y-8 my-auto">
-          {step === "register" ? (
+          {!inviteToken && !hasCompletedSurvey ? (
+            <div className="space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#fcdcc5] bg-[#fff8f5] text-[#7c2d12] text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5 text-[#e8562a]" />
+                <span>Step 1 Required — Early Access Survey</span>
+              </div>
+              <div className="space-y-2">
+                <h1 className="text-3xl font-extrabold tracking-tight text-[#0a0a0a] font-sans">
+                  Complete the short registration survey first
+                </h1>
+                <p className="text-sm text-neutral-500 leading-relaxed font-sans">
+                  Before creating your TODELLAA account, please complete our brief 2-minute User Trial survey so we can tailor your workspace and 2-month free access.
+                </p>
+              </div>
+              <Button
+                type="button"
+                onClick={() => setSurveyModalOpen(true)}
+                className="w-full rounded-full bg-[#e8562a] hover:bg-[#d44820] text-white h-12 font-bold text-sm shadow-md cursor-pointer gap-2"
+              >
+                <span>Open Registration Survey</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+              <p className="text-xs text-center text-neutral-500">
+                Already have an account?{" "}
+                <Link to="/login" className="font-bold text-[#e8562a] hover:underline">
+                  Sign in
+                </Link>
+              </p>
+              <PilotRegistrationModal
+                isOpen={surveyModalOpen}
+                onClose={() => {
+                  setSurveyModalOpen(false);
+                  if (
+                    typeof window !== "undefined" &&
+                    sessionStorage.getItem("todellaa_pilot_survey_completed") === "true"
+                  ) {
+                    setHasCompletedSurvey(true);
+                  }
+                }}
+              />
+            </div>
+          ) : step === "register" ? (
             /* ═══════════ STEP 1: REGISTER FORM ═══════════ */
             <>
               <div className="text-left space-y-2">

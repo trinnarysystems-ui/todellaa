@@ -17,7 +17,7 @@ function PricingPage() {
   const plans = [
     {
       name: "Basic",
-      price: "GHS 120",
+      price: "GHS 100",
       users: "2 Users",
       customers: "Up to 50 per month",
       desc: "For small teams & shops starting out.",
@@ -32,7 +32,7 @@ function PricingPage() {
     },
     {
       name: "Standard",
-      price: "GHS 200",
+      price: "GHS 150",
       users: "2 Users",
       customers: "Up to 100 per month",
       desc: "For growing businesses needing automated reconciliation.",
@@ -47,7 +47,7 @@ function PricingPage() {
     },
     {
       name: "Professional",
-      price: "GHS 300",
+      price: "GHS 250",
       users: "Up to 5 Users",
       customers: "Up to 300 per month",
       desc: "For expanding organizations managing multiple cashiers.",
@@ -62,7 +62,7 @@ function PricingPage() {
     },
     {
       name: "Business",
-      price: "GHS 600",
+      price: "GHS 400",
       users: "Up to 10 Users",
       customers: "Up to 1,000 per month",
       desc: "For high-volume retail & institutional operations.",
@@ -77,7 +77,7 @@ function PricingPage() {
     },
     {
       name: "Enterprise",
-      price: "Contact Sales",
+      price: "From GHS 600",
       isContactSales: true,
       users: "10+ Users",
       customers: "Higher Volume",

@@ -169,7 +169,7 @@ function PaymentSuccessPage() {
                   <div className="flex justify-between text-neutral-400">
                     <span>Amount Paid:</span>
                     <span className="text-white font-bold">
-                      {verifiedInvoice.currency || "NGN"} {Number(verifiedInvoice.amount).toLocaleString()}
+                      {verifiedInvoice.currency || "GHS"} {Number(verifiedInvoice.amount).toLocaleString()}
                     </span>
                   </div>
                 )}

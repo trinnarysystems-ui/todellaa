@@ -89,7 +89,7 @@ export default function Hero({ onOpenTrialModal }: HeroProps) {
               variants={itemVariants}
               className="text-[#525252] text-base sm:text-lg leading-[1.65] max-w-xl mb-6 font-normal"
             >
-              Manage your invoices, payments and outstanding balances more easily with TODELLAA. We're offering <strong>two months of free access to our first 15 selected institutions</strong>.
+              Manage your invoices, payments and outstanding balances more easily with TODELLAA. Sign up between <strong>1 September and 30 November 2026</strong> and receive <strong>2 months of free access</strong>.
             </motion.p>
 
             {/* CTA Buttons */}

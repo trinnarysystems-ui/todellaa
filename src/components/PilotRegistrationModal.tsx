@@ -25,6 +25,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
     orgTypeOther: "",
     customerCount: "1–50",
     paymentMethods: [] as string[],
+    paymentMethodOther: "",
     staffCount: "",
     recordingMethod: "Notebook/receipt book",
     whoChecks: "Me/owner/manager",
@@ -46,12 +47,16 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
   };
 
   const handleProceedToSignup = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("todellaa_pilot_survey_completed", "true");
+    }
     onClose();
     const params = new URLSearchParams();
     if (formData.name) params.set("name", formData.name);
     if (formData.orgName) params.set("org", formData.orgName);
     if (formData.email) params.set("email", formData.email);
     params.set("trial", "true");
+    params.set("survey", "completed");
 
     navigate({ to: `/signup?${params.toString()}` as any });
   };
@@ -59,35 +64,64 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    
+
     try {
+      const { data: isDuplicate, error: dupErr } = await (supabase as any).rpc(
+        "check_pilot_duplicate",
+        {
+          p_email: formData.email?.trim() || null,
+          p_phone: formData.phone?.trim() || null,
+        }
+      );
+
+      if (!dupErr && isDuplicate) {
+        toast.error(
+          "An application or account with this email or phone number already exists. Please sign in or contact support."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      const methods = formData.paymentMethods.map((m) =>
+        m === "Other" && formData.paymentMethodOther.trim()
+          ? `Other: ${formData.paymentMethodOther.trim()}`
+          : m
+      );
+
       const payload = {
         name: formData.name,
         org_name: formData.orgName,
         role: formData.role,
         phone: formData.phone,
-        email: formData.email || null,
+        email: formData.email?.trim() || null,
         org_type: formData.orgType === "Other" ? formData.orgTypeOther || "Other" : formData.orgType,
         customer_count: formData.customerCount,
-        payment_methods: formData.paymentMethods,
+        payment_methods: methods,
         staff_count: formData.staffCount,
         recording_method: formData.recordingMethod,
+        who_checks: formData.whoChecks,
         biggest_difficulty: formData.biggestDifficulty,
         desired_features: formData.desiredFeatures,
+        process_improvement: formData.processImprovement,
       };
 
       const { error } = await (supabase as any).from("pilot_applications").insert([payload]);
 
       if (error) {
         console.error("Error saving pilot application:", error);
-      } else {
-        toast.success("Registration details submitted successfully!");
+        toast.error("Could not save registration details. Please try again.");
+        setSubmitting(false);
+        return;
       }
 
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("todellaa_pilot_survey_completed", "true");
+      }
+      toast.success("Registration details submitted successfully!");
       setStep("submitted");
     } catch (err: any) {
       console.error("Submission error:", err);
-      setStep("submitted");
+      toast.error(err?.message || "Failed to submit registration.");
     } finally {
       setSubmitting(false);
     }
@@ -118,7 +152,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
             </h2>
 
             <p className="text-sm text-[#525252] leading-relaxed font-normal">
-              We're offering <strong>two months of free access to our first 15 selected institutions</strong>. Once these places are filled, organisations can access Todellaa through our regular paid packages.
+              Sign up between <strong>1 September and 30 November 2026</strong> and receive <strong>2 months of free access</strong>. After your trial, paid plans start from GHS 100/month, depending on your organisation's size and usage.
             </p>
 
             <div className="bg-[#faf9f5] border border-[#ecebe4] rounded-2xl p-4 space-y-2 text-xs text-[#404040]">
@@ -132,7 +166,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
               </p>
               <p className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-[#e8562a] shrink-0" />
-                <span>Plans start from GHS 120 per month after trial.</span>
+                <span>Plans start from GHS 100 per month after trial.</span>
               </p>
               <p className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-[#e8562a] shrink-0" />
@@ -247,7 +281,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
                 >
                   <option>School</option>
                   <option>Training institution</option>
-                  <option>Beauty business</option>
+                  <option>Salon/Beauty business</option>
                   <option>Retail/business (instalment payments)</option>
                   <option>NGO</option>
                   <option>Church/Religious organisation</option>
@@ -310,8 +344,8 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
                   <input
                     type="text"
                     placeholder="Please specify other payment method(s)..."
-                    value={formData.biggestDifficulty}
-                    onChange={(e) => setFormData({ ...formData, biggestDifficulty: e.target.value })}
+                    value={formData.paymentMethodOther}
+                    onChange={(e) => setFormData({ ...formData, paymentMethodOther: e.target.value })}
                     className="w-full mt-2 rounded-xl border border-neutral-300 p-2.5 text-xs focus:ring-2 focus:ring-[#e8562a] animate-fade-in"
                   />
                 )}
@@ -351,6 +385,21 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
               </div>
 
               <div>
+                <label className="text-xs font-bold text-neutral-700 block mb-1">Who usually checks or records payments?</label>
+                <select
+                  value={formData.whoChecks}
+                  onChange={(e) => setFormData({ ...formData, whoChecks: e.target.value })}
+                  className="w-full rounded-xl border border-neutral-300 p-2.5 text-xs focus:ring-2 focus:ring-[#e8562a] bg-white"
+                >
+                  <option>Me/owner/manager</option>
+                  <option>Accountant/finance officer</option>
+                  <option>Cashier/front desk</option>
+                  <option>Multiple staff members</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="text-xs font-bold text-neutral-700 block mb-1">What is your biggest difficulty when tracking payments and outstanding balances?</label>
                 <textarea
                   rows={2}
@@ -379,6 +428,7 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
                     "Reconciling payments",
                     "Reports",
                     "Monitoring staff/payment activity",
+                    "Other",
                   ].map((feature) => (
                     <label key={feature} className="flex items-center gap-2 text-xs text-neutral-700 bg-neutral-50 p-2 rounded-lg border border-neutral-200 cursor-pointer">
                       <input
@@ -391,6 +441,17 @@ export default function PilotRegistrationModal({ isOpen, onClose }: PilotRegistr
                     </label>
                   ))}
                 </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-neutral-700 block mb-1">Is there anything about your current process you would like to make easier?</label>
+                <textarea
+                  rows={2}
+                  placeholder="Share any workflow you'd like to simplify..."
+                  value={formData.processImprovement}
+                  onChange={(e) => setFormData({ ...formData, processImprovement: e.target.value })}
+                  className="w-full rounded-xl border border-neutral-300 p-2.5 text-xs focus:ring-2 focus:ring-[#e8562a]"
+                />
               </div>
             </div>
 

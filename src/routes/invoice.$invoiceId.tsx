@@ -39,12 +39,10 @@ export const Route = createFileRoute("/invoice/$invoiceId")({
 // ─── Backend API URL ───
 const API_URL = (import.meta as any).env?.VITE_BACKEND_URL || "http://localhost:5000";
 
-const formatCurrency = (n: number) =>
-  new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(n);
+import { formatCurrency as sharedFormatCurrency } from "@/lib/format";
+
+const formatCurrency = (n: number, currency = "GHS") =>
+  sharedFormatCurrency(n, currency || "GHS");
 
 const formatDate = (d: string | null | undefined) => {
   if (!d) return "—";

@@ -105,25 +105,11 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border py-4 px-3 bg-sidebar">
         <Link to="/" className="flex items-center gap-2.5 select-none shrink-0 group">
-          <svg className="w-8 h-8 shrink-0 group-hover:scale-105 transition-transform duration-200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="sidebarLogoGrad" x1="30" y1="30" x2="170" y2="170" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#e8562a" />
-                <stop offset="100%" stopColor="#f06e42" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M40 50 C 40 50, 90 40, 160 40 C 170 40, 170 50, 160 60 C 130 90, 120 120, 105 160 C 100 170, 90 170, 85 160 C 75 140, 70 120, 75 90 Z"
-              fill="url(#sidebarLogoGrad)"
-            />
-            <path
-              d="M80 95 L105 120 L150 70"
-              stroke="white"
-              strokeWidth="16"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <img
+            src="/logo.png"
+            alt="Todellaa Logo"
+            className="w-8 h-8 rounded-lg object-contain shrink-0 group-hover:scale-105 transition-transform duration-200"
+          />
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="font-extrabold text-sm tracking-tight text-sidebar-foreground leading-none">

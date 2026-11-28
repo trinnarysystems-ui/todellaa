@@ -147,7 +147,7 @@ function ReportsPage() {
         "Field4": cust?.name || "Anonymous",
         "Field5": p.payment_method || "—",
         "Field6": p.source,
-        "Field7": p.currency || "NGN",
+        "Field7": p.currency || "GHS",
         "Field8": p.amount_paid,
         "Field9": p.status,
         "Field10": p.notes || "—"

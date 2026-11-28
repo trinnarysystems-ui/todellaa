@@ -1177,15 +1177,37 @@ function InvoicesPage() {
                               <DropdownMenuItem
                                 onClick={() => {
                                   const custName = inv.customers?.name || "Customer";
-                                  const custPhone = inv.customers?.phone ? inv.customers.phone.replace(/[^0-9]/g, "") : "";
+                                  const rawPhone = inv.customers?.phone ? inv.customers.phone.replace(/[^0-9]/g, "") : "";
+                                  const custPhone = rawPhone.startsWith("0") && rawPhone.length === 10 ? `233${rawPhone.slice(1)}` : rawPhone;
+                                  const orgName = organization?.name || "TODELLAA";
+                                  const curr = inv.currency || organization?.currency || "GHS";
                                   const shareUrl = `${window.location.origin}/invoice/${inv.id}`;
-                                  const msg = `Hello ${custName}, your invoice #${inv.invoice_number} is GHS ${inv.amount}. View & confirm payment receipt: ${shareUrl}`;
+                                  const msg = `Hello ${custName}, your invoice from ${orgName} is ${curr} ${inv.amount}. View invoice / confirm payment: ${shareUrl}`;
                                   const waUrl = custPhone ? `https://wa.me/${custPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
                                   window.open(waUrl, "_blank");
                                 }}
                                 className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 cursor-pointer transition-colors"
                               >
                                 <span className="text-sm">💬</span> Send via WhatsApp
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  const custName = inv.customers?.name || "Customer";
+                                  const rawPhone = inv.customers?.phone ? inv.customers.phone.replace(/[^0-9+]/g, "") : "";
+                                  const orgName = organization?.name || "TODELLAA";
+                                  const curr = inv.currency || organization?.currency || "GHS";
+                                  const shareUrl = `${window.location.origin}/invoice/${inv.id}`;
+                                  const msg = `Hello ${custName}, your invoice from ${orgName} is ${curr} ${inv.amount}. View invoice / confirm payment: ${shareUrl}`;
+                                  if (rawPhone) {
+                                    window.open(`sms:${rawPhone}?body=${encodeURIComponent(msg)}`, "_self");
+                                  } else {
+                                    navigator.clipboard?.writeText(msg);
+                                    toast.success("Invoice SMS message copied to clipboard!");
+                                  }
+                                }}
+                                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-accent cursor-pointer transition-colors"
+                              >
+                                <span className="text-sm">📱</span> Send via SMS
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => setOutboxInvoice(inv)}

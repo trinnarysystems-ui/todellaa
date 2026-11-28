@@ -1045,7 +1045,7 @@ function PaymentsPage() {
                           Currency
                         </Label>
                         <Input
-                          placeholder="NGN"
+                          placeholder="GHS"
                           className="rounded-full px-5 h-10 border-border/80 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary/85 bg-background text-foreground transition-all"
                           {...form.register("currency")}
                         />

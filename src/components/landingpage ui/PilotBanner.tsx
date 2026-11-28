@@ -18,7 +18,7 @@ export default function PilotBanner({ onOpenTrialModal, onClose }: PilotBannerPr
             Try TODELLAA Free for 2 Months
           </span>
           <span className="hidden md:inline text-orange-100 text-[11px]">• No payment required to start</span>
-          <span className="hidden lg:inline text-orange-100 text-[11px]">• Plans from GHS 120 per month after trial</span>
+          <span className="hidden lg:inline text-orange-100 text-[11px]">• Plans from GHS 100/month after the trial</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

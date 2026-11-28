@@ -35,6 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 
 import { DateRangeFilter, DateRangeFilterValue } from "@/components/date-range-filter";
+import { PilotTrialStatusBanner } from "@/components/PilotTrialStatusBanner";
 
 function AIDashboardInsights({ stats, orgId }: { stats: any; orgId?: string }) {
   const [summary, setSummary] = useState<string | null>(null);
@@ -460,6 +461,7 @@ function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-fade-in">
+      <PilotTrialStatusBanner />
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-sans">

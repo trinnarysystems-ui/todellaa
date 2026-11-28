@@ -67,17 +67,24 @@ function LoginPage() {
     }
   };
 
-  const handleForgotPassword = async (e: React.MouseEvent) => {
+  const openResetModal = (e: React.MouseEvent) => {
     e.preventDefault();
-    const currentEmail = form.getValues("email") || resetEmail;
-    if (!currentEmail || !currentEmail.includes("@")) {
-      setResetModalOpen(true);
-      toast.info("Please enter your email address to receive password reset instructions.");
+    const loginEmail = form.getValues("email")?.trim() || "";
+    if (loginEmail && !resetEmail) {
+      setResetEmail(loginEmail);
+    }
+    setResetModalOpen(true);
+  };
+
+  const handleForgotPassword = async () => {
+    const targetEmail = (resetEmail || form.getValues("email") || "").trim();
+    if (!targetEmail || !targetEmail.includes("@")) {
+      toast.error("Please enter a valid email address.");
       return;
     }
 
     setResetLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(currentEmail, {
+    const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setResetLoading(false);
@@ -85,7 +92,7 @@ function LoginPage() {
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success(`Password reset instructions sent to ${currentEmail}`);
+      toast.success(`Password reset instructions sent to ${targetEmail}`);
       setResetModalOpen(false);
     }
   };
@@ -241,7 +248,7 @@ function LoginPage() {
 
               <button
                 type="button"
-                onClick={handleForgotPassword}
+                onClick={openResetModal}
                 className="font-semibold text-neutral-800 hover:underline cursor-pointer bg-transparent border-0 p-0"
               >
                 Forgot password?

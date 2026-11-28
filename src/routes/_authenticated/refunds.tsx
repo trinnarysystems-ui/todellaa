@@ -461,7 +461,7 @@ function RefundsPage() {
                   htmlFor="amount"
                   className="text-xs font-bold text-muted-foreground/80 pl-1 uppercase tracking-wider"
                 >
-                  Refund Amount (NGN) <span className="text-rose-500">*</span>
+                  Refund Amount ({organization?.currency || "GHS"}) <span className="text-rose-500">*</span>
                 </Label>
                 <Input
                   id="amount"
@@ -619,12 +619,12 @@ function RefundsPage() {
                           {customer?.name || "Customer Reference"}
                         </span>
                         <Badge className="bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-[9px] font-black uppercase tracking-wider border-none">
-                          Overpayment ₦{excess.toLocaleString()}
+                          Overpayment {formatCurrency(excess, organization?.currency || "GHS")}
                         </Badge>
                       </div>
                       <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
-                        Invoice Expectation: ₦{invoiceAmount.toLocaleString()} | Client Paid: ₦
-                        {paymentAmount.toLocaleString()}
+                        Invoice Expectation: {formatCurrency(invoiceAmount, organization?.currency || "GHS")} | Client Paid:{" "}
+                        {formatCurrency(paymentAmount, organization?.currency || "GHS")}
                       </p>
                     </div>
                     <Button
@@ -635,7 +635,7 @@ function RefundsPage() {
                         setPaymentId(a.payments?.id || "");
                         setRefundAmount(String(excess));
                         setReason(
-                          `Automated refund request for overpayment. Invoice Expectation: ₦${invoiceAmount.toLocaleString()} vs Paid: ₦${paymentAmount.toLocaleString()}.`,
+                          `Automated refund request for overpayment. Invoice Expectation: ${formatCurrency(invoiceAmount, organization?.currency || "GHS")} vs Paid: ${formatCurrency(paymentAmount, organization?.currency || "GHS")}.`,
                         );
                         setIsProcessOpen(true);
                       }}

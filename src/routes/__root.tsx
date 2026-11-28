@@ -108,12 +108,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       {
         rel: "icon",
-        href: "/logo.png",
+        href: "/favicon.ico",
+      },
+      {
+        rel: "shortcut icon",
+        href: "/favicon.ico",
+      },
+      {
+        rel: "icon",
+        href: "/logo.png?v=2",
         type: "image/png",
       },
       {
         rel: "apple-touch-icon",
-        href: "/logo.png",
+        href: "/logo.png?v=2",
       },
       {
         rel: "preconnect",
